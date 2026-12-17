@@ -1,0 +1,2 @@
+# Install with --no-deps. We render files, never use PyAudio/device playback.
+tinysoundfont==0.3.7
