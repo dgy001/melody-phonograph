@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f2e9">
+  <title>旋律留声 · PLAY</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='14' fill='%23ef684b'/%3E%3Cpath d='M12 25V16m8 13V11m8 14V16' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css?v=pitch-roll-1">
+  <script src="/static/pitch-roll.js?v=pitch-roll-1" defer></script>
+  <script src="/static/app.js?v=pitch-roll-1" defer></script>
+</head>
+<body data-state="idle">
+  <main class="game" aria-label="旋律留声">
+    <header class="game-header">
+      <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>旋律留声</span></div>
+      <div class="state-display"><span id="state-light" aria-hidden="true"></span><span id="state-label" aria-live="polite">准备好了</span><time id="timer"></time></div>
+      <button id="menu-button" class="menu-button" aria-label="更多选项" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+    </header>
+
+    <section class="playfield" id="playfield" aria-label="当前音高">
+      <div class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="guide" id="guide" aria-hidden="true"></div>
+      <div class="puck-anchor" id="puck-anchor">
+        <div class="puck" id="puck">
+          <svg class="progress-ring" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="86"/><circle id="progress-ring" cx="90" cy="90" r="86"/></svg>
+          <div class="puck-face"><span id="pitch-name" aria-label="尚无音高">—</span><span id="pitch-caption">等待声音</span></div>
+          <span class="puck-glint" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="floor-shadow" id="floor-shadow" aria-hidden="true"></div>
+      <div class="pitch-roll" id="pitch-roll" hidden>
+        <canvas id="roll-canvas" role="img" aria-label="音高轨迹：横向为时间，纵向为音高。音符随播放经过橙色播放线。"></canvas>
+        <span class="roll-title">音高轨迹</span>
+        <div class="roll-readout"><span id="roll-note">—</span><span id="roll-caption">当前音高</span></div>
+        <p class="sr-only" id="roll-description">使用下方的播放位置滑块可以查看任意时刻的音高。</p>
+      </div>
+      <p id="stage-hint" class="stage-hint">按下 A，唱一段。</p>
+    </section>
+
+    <footer class="game-footer">
+      <div class="playback-strip" id="playback-strip" hidden>
+        <time id="elapsed">0:00</time><input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放位置"><time id="total">0:00</time>
+      </div>
+      <div class="controls" id="controls">
+        <button id="primary-button" class="control primary"><kbd>A</kbd><span id="primary-label">录一段</span></button>
+        <button id="source-button" class="control" hidden><kbd>X</kbd><span id="source-label">听原声</span></button>
+        <a id="download-button" class="control" download hidden><kbd>Y</kbd><span>保存 MIDI</span></a>
+        <button id="back-button" class="control"><kbd>B</kbd><span id="back-label">导入音频</span></button>
+      </div>
+      <p class="keyboard-hint" id="keyboard-hint">也可以按空格开始</p>
+      <p class="error" id="error" role="alert" hidden></p>
+    </footer>
+  </main>
+
+  <dialog id="menu" aria-labelledby="menu-title">
+    <div class="menu-heading"><h2 id="menu-title">更多选项</h2><button id="close-menu" class="close-button" aria-label="关闭选项">×</button></div>
+    <button id="upload-button" class="menu-item"><span>导入音频</span><span aria-hidden="true">↗</span></button>
+    <button id="demo-button" class="menu-item"><span>试试示例</span><small>合成旋律</small></button>
+    <fieldset class="instrument-picker">
+      <legend>音色</legend>
+      <div class="instrument-options">
+        <label><input type="radio" name="instrument" value="guitar"><span>吉他</span></label>
+        <label><input type="radio" name="instrument" value="piano" checked><span>钢琴</span></label>
+        <label><input type="radio" name="instrument" value="violin"><span>小提琴</span></label>
+      </div>
+    </fieldset>
+    <label class="expression-option"><span>连续滑音</span><input id="expressive" type="checkbox"></label>
+    <p class="menu-note">默认用逐级变化的音符，方便在其他播放器中播放。开启连续滑音需要播放器支持弯音；试听与导出同步。</p>
+    <p class="menu-meta" id="file-name">最长 3 分钟 · 60 MB 以内</p>
+    <p class="menu-meta">声音只在本机处理</p>
+  </dialog>
+  <input id="file-input" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.webm,.mp4,.aiff" hidden>
+  <div class="drop-overlay" id="drop-overlay" hidden><span>放进来，就开始。</span></div>
+  <audio id="player" preload="auto"></audio>
+</body>
+</html>
