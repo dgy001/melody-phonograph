@@ -9,3 +9,4 @@ mido
 onnxruntime
 imageio-ffmpeg
 pytest
+httpx
